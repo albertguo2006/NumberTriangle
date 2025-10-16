@@ -109,26 +109,40 @@ public class NumberTriangle {
         InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
-
-        // TODO define any variables that you want to use to store things
-
-        // will need to return the top of the NumberTriangle,
-        // so might want a variable for that.
-        NumberTriangle top = null;
+        // Store all rows of the triangle
+        java.util.List<java.util.List<NumberTriangle>> rows = new java.util.ArrayList<>();
 
         String line = br.readLine();
         while (line != null) {
-
-            // remove when done; this line is included so running starter code prints the contents of the file
-            System.out.println(line);
-
-            // TODO process the line
-
-            //read the next line
+            // Parse the current line into numbers
+            String[] parts = line.trim().split("\\s+");
+            java.util.List<NumberTriangle> currentRow = new java.util.ArrayList<>();
+            
+            for (String part : parts) {
+                int value = Integer.parseInt(part);
+                currentRow.add(new NumberTriangle(value));
+            }
+            rows.add(currentRow);
+            
+            // read the next line
             line = br.readLine();
         }
         br.close();
-        return top;
+
+        // Connect the nodes to form the triangle structure
+        for (int i = 0; i < rows.size() - 1; i++) {
+            java.util.List<NumberTriangle> currentRow = rows.get(i);
+            java.util.List<NumberTriangle> nextRow = rows.get(i + 1);
+            
+            for (int j = 0; j < currentRow.size(); j++) {
+                // Each node at (i, j) has left child at (i+1, j) and right child at (i+1, j+1)
+                currentRow.get(j).setLeft(nextRow.get(j));
+                currentRow.get(j).setRight(nextRow.get(j + 1));
+            }
+        }
+
+        // Return the root (top of the triangle)
+        return rows.get(0).get(0);
     }
 
     public static void main(String[] args) throws IOException {
